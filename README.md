@@ -96,6 +96,35 @@ Scripts are in the [`scripts/`](scripts/) folder.
 
 ---
 
-## Coming next
+## Part 5: Simulated Incident Troubleshooting
 
-Further incident write-ups (bad Nginx config, full disk, stopped MariaDB) and backup and recovery.
+### 12. Stopped Database (`mariadb`) & Automated Alert
+Stopped `mariadb` to simulate an outage, verified `webops-healthcheck.sh` raised `[ALERT] Service mariadb is DOWN!`, inspected logs via `journalctl -u mariadb`, restarted the service and confirmed recovery.
+
+![MariaDB Outage and Recovery](screenshots/12-mariadb-outage-recovery.png)
+
+### 13. Broken Nginx Configuration & Rollback
+Backed up the virtual host config, injected an invalid directive, caught the syntax error with `nginx -t` before reloading, restored the backup config and reloaded cleanly.
+
+![Nginx Config Troubleshooting](screenshots/13-nginx-config-troubleshooting.png)
+
+### 14. Disk Threshold Investigation
+Followed up on the `80%` disk threshold warning using `df -h /` and `du -xh` to identify top storage consumers (`/usr`, `/var/lib/snapd` and Grafana packages).
+
+![Disk Usage Investigation](screenshots/14-disk-usage-investigation.png)
+
+---
+
+## Part 6: Automated Backups & Disaster Recovery
+
+### 15. Automated Database & Config Backups
+Created `webops-backup.sh` with `umask 077` (`700`/`600` permissions) to compress `mariadb-dump` exports and `tar` archives of `/srv/webops` and Nginx configs into `/var/backups/webops` with 7-day retention, scheduled daily at `02:00` via `/etc/cron.d/webops-backup` and verified with a live cron test run.
+
+![Automated Backup Setup](screenshots/15-automated-backup-1.png)
+![Automated Backup Cron Verified](screenshots/15-automated-backup-2.png)
+![Daily Schedule Restored](screenshots/15-automated-backup-3.png)
+
+### 16. Simulated Data Loss & Full Recovery
+Deleted `/srv/webops/index.html` and dropped `webops_db`, verified HTTP failure, restored both from the latest `.tar.gz` and `.sql.gz` backups and confirmed the web page and database records were intact.
+
+![Disaster Recovery Verified](screenshots/16-disaster-recovery.png)
